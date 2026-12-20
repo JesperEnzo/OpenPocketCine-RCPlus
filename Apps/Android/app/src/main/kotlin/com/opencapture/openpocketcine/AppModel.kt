@@ -309,6 +309,8 @@ class AppModel(
         private set
     var shutterUsesAngle by mutableStateOf(OperatorPrefs.shutterUsesAngle(appContext))
         private set
+    var linkStatsEnabled by mutableStateOf(OperatorPrefs.linkStatsVisible(appContext))
+        private set
     override var lutSelection by mutableStateOf(OperatorPrefs.lutSelection(appContext))
         private set
     override val gimbalGamepad = GimbalGamepadDriver(OperatorPrefs::gimbalGamepadStick)
@@ -427,6 +429,11 @@ class AppModel(
     fun updateShutterUsesAngle(value: Boolean) {
         shutterUsesAngle = value
         OperatorPrefs.setShutterUsesAngle(appContext, value)
+    }
+
+    fun updateLinkStatsEnabled(value: Boolean) {
+        linkStatsEnabled = value
+        OperatorPrefs.setLinkStatsVisible(appContext, value)
     }
 
     fun updateLutSelection(value: String) {

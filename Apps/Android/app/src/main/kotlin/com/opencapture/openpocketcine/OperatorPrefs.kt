@@ -122,6 +122,18 @@ object OperatorPrefs : OperatorPreferenceStore(
         prefs(context).edit { putBoolean(VIRTUAL_STICK_HIDDEN, true) }
     }
 
+    // --------------------------------- 链路指标（码率/帧率/健康度）上屏 --
+
+    private val LINK_STATS_VISIBLE = key("linkStatsVisible")
+
+    /** 非清屏状态下是否在 HUD 上显示链路码率 / 帧率 / 健康度；默认开启。 */
+    fun linkStatsVisible(context: Context): Boolean =
+        prefs(context).getBoolean(LINK_STATS_VISIBLE, true)
+
+    fun setLinkStatsVisible(context: Context, value: Boolean) {
+        prefs(context).edit { putBoolean(LINK_STATS_VISIBLE, value) }
+    }
+
     // ------------------------- 清屏态默认隐藏右上设置 / 媒体按钮 -------------------------
 
     private val CLEAN_RAIL_HIDDEN = key("cleanRailHidden")

@@ -7,6 +7,7 @@ import com.opencapture.opencine.appkitnative.MonitorLiveFeedSource
 import com.opencapture.opencine.appkitnative.MonitorFaceReadbackEpoch
 import com.opencapture.opencine.core.ConnectionState
 import com.opencapture.opencine.dji.PocketCameraSession
+import com.opencapture.opencine.appkitnative.LinkStatsOverlay
 import com.opencapture.opencine.appkitnative.LiveStreamOverlay
 
 
@@ -35,6 +36,7 @@ internal fun monitorLiveFeedSource(sessionOwner: () -> PocketCameraSession): Mon
     object : MonitorLiveFeedSource<LiveFaceDetector.Frame> {
         private val session get() = sessionOwner()
         override val decoder get() = session.decoder
+        override val linkBitrateBps get() = session.linkBitrateBps
         override val pictureIdentity: Any get() = session.connectedCamera ?: session
         override val faceReadbackEpoch: MonitorFaceReadbackEpoch?
             get() {
@@ -126,5 +128,8 @@ fun LiveViewScreen(model: AppModel) {
         // Go live, its status, notice and warnings under the timecode block (top right); they
         // step aside while the zoom ruler is open.
         model.liveStream?.let { LiveStreamOverlay(it.coordinator, hidden = chrome.session.zoomDialOpen, teleprompter = model.teleprompter) }
+        // Link bitrate / FPS / health readout: non-clean only, and only while the operator enables it.
+        LinkStatsOverlay(visible = model.linkStatsEnabled &&
+            model.currentDispMode != com.opencapture.opencine.appkit.MonitorDisplayMode.CLEAN)
     }
 }

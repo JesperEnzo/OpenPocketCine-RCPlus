@@ -22,6 +22,7 @@ import com.opencapture.openpocketcine.diagnostics.AppDiagnostics
 import com.opencapture.openpocketcine.diagnostics.DiagnosticCenter
 import com.opencapture.opencine.runtime.MonitorGlesUpscaler
 import com.opencapture.openpocketcine.lut.LUTPicker
+import com.opencapture.openpocketcine.settings.LinkStatsPanel
 import com.opencapture.openpocketcine.settings.PanelCloseButton
 import com.opencapture.openpocketcine.settings.RcBindingPanel
 import com.opencapture.opencine.cameracontrols.MonitorTeleprompterDialog
@@ -62,6 +63,7 @@ internal fun operatorSetupApp(
     model: AppModel,
     onOpenTeleprompter: (() -> Unit)? = null,
     onOpenRcBinding: (() -> Unit)? = null,
+    onOpenLinkStats: (() -> Unit)? = null,
 ) = OperatorSetupApp(
     wordmark = "OPENPOCKETCINE",
     help = SettingsHelpCopy,
@@ -99,12 +101,14 @@ internal fun operatorSetupApp(
     liveStream = { com.opencapture.opencine.appkitnative.liveStreamSettingsSource(model.liveStream?.coordinator) },
     teleprompter = onOpenTeleprompter,
     rcBinding = onOpenRcBinding,
+    linkStats = onOpenLinkStats,
 )
 
 @Composable
 fun OperatorSetupScreen(model: AppModel, onClose: () -> Unit) {
     var teleprompterPresented by rememberSaveable { mutableStateOf(false) }
     var bindingPresented by rememberSaveable { mutableStateOf(false) }
+    var linkStatsPresented by rememberSaveable { mutableStateOf(false) }
     CompositionLocalProvider(LocalMonitorGlass provides null) {
         com.opencapture.opencine.cameracontrols.OperatorSetupScreen(
             model, model.operatorSetupState(), remember(model) {
@@ -112,10 +116,14 @@ fun OperatorSetupScreen(model: AppModel, onClose: () -> Unit) {
                     model,
                     onOpenTeleprompter = { teleprompterPresented = true },
                     onOpenRcBinding = { bindingPresented = true },
+                    onOpenLinkStats = { linkStatsPresented = true },
                 )
             }, onClose)
         if (bindingPresented) {
             RcBindingPanel(model = model, onClose = { bindingPresented = false })
+        }
+        if (linkStatsPresented) {
+            LinkStatsPanel(model = model, onClose = { linkStatsPresented = false })
         }
         if (teleprompterPresented) {
             MonitorTeleprompterDialog(model.teleprompter,
